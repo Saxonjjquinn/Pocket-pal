@@ -1,0 +1,40 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { CONDITIONS, PATTERNS, PARTNER_ADHD } from "@/lib/profile";
+
+export type OnboardingInput = {
+  displayName: string;
+  conditions: string[];
+  patterns: string[];
+  patternNotes: string;
+  kidsCount: string;
+  kidsAges: string;
+  partnerName: string;
+  partnerAdhd: string;
+  partnerAge: string;
+};
+
+export async function saveOnboarding(input: OnboardingInput): Promise<{ error: string } | void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const age = parseInt(input.partnerAge, 10);
+  const { error } = await supabase.from("profiles").upsert({
+    id: user.id,
+    display_name: input.displayName.trim().slice(0, 60) || null,
+    conditions: input.conditions.filter((c) => CONDITIONS.includes(c)),
+    patterns: input.patterns.filter((p) => PATTERNS.includes(p)),
+    pattern_notes: input.patternNotes.trim().slice(0, 500) || null,
+    kids_count: ["0", "1", "2", "3+"].includes(input.kidsCount) ? input.kidsCount : null,
+    kids_ages: input.kidsAges.trim().slice(0, 60) || null,
+    partner_name: input.partnerName.trim().slice(0, 60) || null,
+    partner_adhd: PARTNER_ADHD.includes(input.partnerAdhd) ? input.partnerAdhd : null,
+    partner_age: Number.isFinite(age) && age > 15 && age < 110 ? age : null,
+    onboarded_at: new Date().toISOString(),
+  });
+  if (error) return { error: "We couldn't save your answers. Please try again." };
+  redirect("/home");
+}

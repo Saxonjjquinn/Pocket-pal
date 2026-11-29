@@ -11,6 +11,25 @@ A support app for couples where one or both partners have ADHD. It gives the par
 
 Proposed stack: Next.js, Supabase (auth, database, voice-note storage), the Claude API, Stripe, and Vercel.
 
+## Run it yourself
+
+You need three free accounts: [Supabase](https://supabase.com), [Anthropic](https://console.anthropic.com) and [Vercel](https://vercel.com).
+
+1. **Supabase.** Create a project. In **SQL Editor**, paste and run `supabase/migrations/0001_init.sql`. In **Project Settings > API**, copy the Project URL and the `anon` public key.
+2. **Anthropic.** In the Console, create an API key and add some credit under Billing.
+3. **Vercel.** Import this GitHub repo as a new project. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY`, then deploy.
+4. **Back in Supabase**, go to **Authentication > URL Configuration**. Set the Site URL to your Vercel address and add `https://<your-vercel-address>/auth/callback` to the Redirect URLs.
+
+To run locally instead: copy `.env.example` to `.env.local`, fill it in, then `npm install` and `npm run dev`. Add `http://localhost:3000/auth/callback` to the Supabase Redirect URLs too.
+
+### How it works
+
+- Sign in by email link (Supabase Auth). Each person's data is private to them through row level security.
+- Onboarding asks about you first (your own conditions and patterns), then home life, then a few basics about your partner.
+- Talk streams replies from Claude. The instructions live in `src/lib/prompt.ts`: validate first, separate the symptom from the person, gently invite your own part, keep it ADHD focused, and point to crisis lines when safety comes up.
+- Voice uses the browser's built-in speech recognition to turn speech into text (Chrome, Edge and Safari), and "Listen" reads replies aloud. Nothing extra to pay for.
+- "Save insight" keeps a reply in your Saved notebook.
+
 ## Scope
 
 Pocket Pal stays focused on ADHD in relationships. It draws on published ideas about ADHD and marriage, written in its own words. It is a support tool, not therapy or a crisis service.

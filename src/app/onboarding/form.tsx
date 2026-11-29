@@ -1,0 +1,122 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { CONDITIONS, PATTERNS, PARTNER_ADHD, type Profile } from "@/lib/profile";
+import { saveOnboarding } from "./actions";
+
+const TOTAL = 4;
+
+export default function OnboardingForm({ initial }: { initial: Profile | null }) {
+  const [step, setStep] = useState(0);
+  const [displayName, setDisplayName] = useState(initial?.display_name ?? "");
+  const [conditions, setConditions] = useState<string[]>(initial?.conditions ?? []);
+  const [patterns, setPatterns] = useState<string[]>(initial?.patterns ?? []);
+  const [patternNotes, setPatternNotes] = useState(initial?.pattern_notes ?? "");
+  const [kidsCount, setKidsCount] = useState(initial?.kids_count ?? "0");
+  const [kidsAges, setKidsAges] = useState(initial?.kids_ages ?? "");
+  const [partnerName, setPartnerName] = useState(initial?.partner_name ?? "");
+  const [partnerAdhd, setPartnerAdhd] = useState(initial?.partner_adhd ?? PARTNER_ADHD[0]);
+  const [partnerAge, setPartnerAge] = useState(initial?.partner_age?.toString() ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  function next() {
+    if (step < TOTAL - 1) return setStep(step + 1);
+    setError(null);
+    startTransition(async () => {
+      const res = await saveOnboarding({
+        displayName, conditions, patterns, patternNotes, kidsCount, kidsAges, partnerName, partnerAdhd, partnerAge,
+      });
+      if (res?.error) setError(res.error);
+    });
+  }
+
+  return (
+    <div className="shell">
+      <div className="top"><span className="brand"><i aria-hidden="true" />Pocket Pal</span></div>
+      <main className="screen">
+        <div className="steps">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={i <= step ? "on" : ""} />)}</div>
+
+        {step === 0 && (
+          <>
+            <div><span className="eyebrow">Step 1 of 4 · About you</span><h1>Let&apos;s start with you, not your partner.</h1></div>
+            <div className="field">
+              <label htmlFor="name">Your first name</label>
+              <input id="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} autoComplete="given-name" />
+            </div>
+            <p className="muted small">Do any of these apply to you? This helps Pocket Pal see the whole picture. Pick any, or none.</p>
+            <div className="row">
+              {CONDITIONS.map((c) => (
+                <button type="button" key={c} className="chip" aria-pressed={conditions.includes(c)} onClick={() => toggle(conditions, setConditions, c)}>{c}</button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <div><span className="eyebrow">Step 2 of 4 · Your patterns</span><h1>What might you bring to the tension?</h1></div>
+            <p className="muted small">No judgement. Everyone brings something. Pick what feels true.</p>
+            <div className="row">
+              {PATTERNS.map((p) => (
+                <button type="button" key={p} className="chip" aria-pressed={patterns.includes(p)} onClick={() => toggle(patterns, setPatterns, p)}>{p}</button>
+              ))}
+            </div>
+            <div className="field">
+              <label htmlFor="notes">Anything else? (optional)</label>
+              <textarea id="notes" rows={3} maxLength={500} value={patternNotes} onChange={(e) => setPatternNotes(e.target.value)} />
+            </div>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <div><span className="eyebrow">Step 3 of 4 · Home life</span><h1>Do you have children?</h1></div>
+            <div className="row">
+              {["0", "1", "2", "3+"].map((k) => (
+                <button type="button" key={k} className="chip" aria-pressed={kidsCount === k} onClick={() => setKidsCount(k)}>{k === "0" ? "No" : k}</button>
+              ))}
+            </div>
+            {kidsCount !== "0" && (
+              <div className="field">
+                <label htmlFor="ages">Their ages (optional)</label>
+                <input id="ages" value={kidsAges} onChange={(e) => setKidsAges(e.target.value)} />
+              </div>
+            )}
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <div><span className="eyebrow">Step 4 of 4 · Your partner</span><h1>Just a few basics about your partner.</h1></div>
+            <div className="field">
+              <label htmlFor="pname">First name</label>
+              <input id="pname" value={partnerName} onChange={(e) => setPartnerName(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="padhd">ADHD</label>
+              <select id="padhd" value={partnerAdhd} onChange={(e) => setPartnerAdhd(e.target.value)}>
+                {PARTNER_ADHD.map((o) => <option key={o}>{o}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="page">Age (optional)</label>
+              <input id="page" inputMode="numeric" value={partnerAge} onChange={(e) => setPartnerAge(e.target.value)} />
+            </div>
+          </>
+        )}
+
+        {error && <p className="error">{error}</p>}
+        <div className="navrow">
+          <button type="button" className="btn ghost" disabled={step === 0 || pending} onClick={() => setStep(step - 1)}>Back</button>
+          <button type="button" className="btn" disabled={pending} onClick={next}>
+            {step === TOTAL - 1 ? (pending ? "Saving…" : "Finish") : "Continue"}
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}
