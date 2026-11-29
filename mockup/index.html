@@ -1,0 +1,293 @@
+<title>Pocket Pal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: a single phone-width app column with a bottom tab bar; on wide screens a screen switcher sits above it. */
+:root{
+  --bg:#eef2ef;          /* fog green ground */
+  --surface:#ffffff;
+  --sunk:#e1e8e4;
+  --ink:#17242b;         /* deep slate text */
+  --muted:#5b6b70;
+  --line:#cfd9d4;
+  --accent:#1f7a6d;      /* lagoon teal */
+  --accent-ink:#ffffff;
+  --accent-soft:#d5ebe6;
+  --warm:#c27a1a;        /* amber for dates and partner moments */
+  --warm-soft:#f6e7cf;
+  --me:#1f7a6d;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f171a;--surface:#172227;--sunk:#1d2b31;--ink:#e4ece9;--muted:#93a5a8;--line:#2a3a40;
+  --accent:#4cc0ad;--accent-ink:#06201c;--accent-soft:#183c37;--warm:#e6a548;--warm-soft:#3a2c17;--me:#2f8f80;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f171a;--surface:#172227;--sunk:#1d2b31;--ink:#e4ece9;--muted:#93a5a8;--line:#2a3a40;
+  --accent:#4cc0ad;--accent-ink:#06201c;--accent-soft:#183c37;--warm:#e6a548;--warm-soft:#3a2c17;--me:#2f8f80;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 0}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.7rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.switcher{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.switcher .lbl{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.switcher button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:.82rem}
+.switcher button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.app{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-height:720px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.brand{font-family:var(--font-display);font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--accent);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:6px 5px 6px 9px;border-radius:50%;background:var(--warm)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.screen{flex:1;padding:4px 18px 18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{background:none;border:0;padding:10px 0 12px;font-size:.75rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tabs button[aria-current="true"]{color:var(--accent);font-weight:600}
+
+.card{background:var(--sunk);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
+.card.warm{background:var(--warm-soft)}
+.eyebrow{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.warmb{background:var(--warm);color:#1d1306}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.mood{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mood button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 2px;font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mood button b{font-family:var(--font-display);font-size:1.1rem}
+.mood button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;flex:1}
+.msg{max-width:86%;padding:10px 13px;border-radius:16px;font-size:.93rem}
+.msg.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:5px}
+.msg.pal{align-self:flex-start;background:var(--sunk);border-bottom-left-radius:5px;display:flex;flex-direction:column;gap:8px}
+.msg.pal .reframe{border-left:3px solid var(--warm);padding-left:9px;font-size:.88rem}
+.msg.pal .acts{display:flex;gap:6px;flex-wrap:wrap}
+.msg.pal .acts button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:.78rem}
+.msg.pal .acts button.saved{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.voice{display:flex;align-items:center;gap:8px}
+.voice .wave{display:flex;gap:2px;align-items:center;height:18px}
+.voice .wave span{width:3px;background:currentColor;border-radius:2px;opacity:.8}
+.vtxt{font-size:.8rem;opacity:.85;font-style:italic}
+.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:12px}
+.composer textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);color:var(--ink);font:inherit;height:44px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.mic{background:var(--warm-soft);color:var(--warm)}
+.mic.rec{background:var(--warm);color:#1d1306;animation:pulse 1.2s infinite}
+.send{background:var(--accent);color:var(--accent-ink)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--warm-soft)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.typing{align-self:flex-start;color:var(--muted);font-size:.85rem}
+
+/* onboarding */
+.steps{display:flex;gap:5px}
+.steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps span.on{background:var(--accent)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:.9rem}
+.field input,.field select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font:inherit}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:auto}
+
+/* plans */
+.plan{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.plan.best{border:2px solid var(--accent)}
+.price{font-family:var(--font-display);font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.price small{font-size:.9rem;font-weight:500;color:var(--muted)}
+.plan ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.tag{align-self:flex-start;background:var(--accent);color:var(--accent-ink);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.note{font-size:.78rem;color:var(--muted);text-align:center}
+.toast{position:sticky;bottom:8px;align-self:center;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:.85rem}
+.list{display:flex;flex-direction:column;gap:10px}
+.disclaimer{font-size:.75rem;color:var(--muted);text-align:center;padding:0 0 18px}
+</style>
+
+<div class="wrap">
+  <div class="switcher" id="switcher" aria-label="Mockup screens">
+    <span class="lbl">Mockup</span>
+  </div>
+  <div class="app">
+    <div class="top">
+      <div class="brand"><i aria-hidden="true"></i>Pocket Pal</div>
+      <div class="avatar" title="Signed in as Sam (sample)">S</div>
+    </div>
+    <main class="screen" id="screen"></main>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+  <p class="disclaimer">Clickable mockup with sample data. Nothing you type is saved or sent anywhere. Pocket Pal is a support tool, not therapy or a crisis service.</p>
+</div>
+
+<script>
+const icons={
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  talk:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  saved:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  partner:'<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5s5 2 6 5M12 18c1-2 2.5-3 4-3 2.5 0 5 2 6 5"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  send:'<svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg>'
+};
+const screens=[["onboarding","Onboarding"],["home","Home"],["talk","Talk"],["saved","Saved"],["partner","Partner"],["plans","Plans"]];
+const tabs=[["home","Home"],["talk","Talk"],["saved","Saved"],["partner","Partner"]];
+
+const state={screen:"home",obStep:0,mood:null,rec:false,replyIdx:0,
+  ob:{conds:new Set(["Chronic stress"]),patterns:new Set(["I take over tasks instead of asking"]),kids:"2",partnerAdhd:"Diagnosed",partnerAge:"38",name:"Sam",partnerName:"Alex"},
+  chat:[
+    {who:"me",text:"Alex forgot to pick up the kids again even though I reminded him twice this morning. I'm so tired of being the only one who remembers anything."},
+    {who:"pal",text:"That sounds exhausting, and it makes sense that you're running on empty. You did your part by reminding him, and it still landed on you.",
+     reframe:"This looks like ADHD time blindness and working memory, not Alex not caring. A spoken reminder at 8am is easy to lose by 3pm. The symptom is the problem here, not him.",
+     next:"Would it help to look at a reminder system you set up together, so you stop being his memory? Or do you want to just vent for a bit first?",saved:false}
+  ],
+  saved:[
+    {date:"Nov 27",title:"Symptom, not spouse",text:"When Alex zones out mid conversation it's distraction, not disinterest. Try asking him to repeat back the one key point."},
+    {date:"Nov 24",title:"Stepping out of the parent role",text:"I notice I nag when I'm scared things will slip. Agreeing on one shared list means I don't have to chase."},
+    {date:"Nov 20",title:"My part",text:"My chronic stress makes me snap faster at the end of the day. Big talks go better before 7pm."}
+  ],
+  toast:null
+};
+const replies=[
+  {text:"Thank you for telling me. Feeling unheard on top of feeling tired is a heavy mix.",
+   reframe:"With ADHD, interest and attention don't always line up. Alex can care a lot and still drift. It also helps to notice your side: stress can make every slip feel like proof he doesn't care.",
+   next:"What would 'feeling heard' look like for you this week? We could turn it into a small request to share with Alex."},
+  {text:"That's a fair thing to want. Let's make it concrete so it doesn't depend on anyone's memory.",
+   reframe:"Systems beat willpower in ADHD couples. A shared calendar alert at 2:45pm does the remembering, so neither of you has to be the reminder.",
+   next:"Want me to draft a short, calm note you could send Alex as a Date, so you can talk about it together?"}
+];
+const voiceSample="Okay so honestly I'm not even angry anymore, I'm just tired. I feel like I'm running two households.";
+
+function setScreen(s){state.screen=s;render();}
+function toast(t){state.toast=t;render();setTimeout(()=>{state.toast=null;render();},1800);}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function renderSwitcher(){
+  const el=document.getElementById("switcher");
+  el.innerHTML='<span class="lbl">Mockup</span>'+screens.map(([k,l])=>`<button aria-pressed="${state.screen===k}" data-s="${k}">${l}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="onboarding")state.obStep=0;setScreen(b.dataset.s)});
+}
+function renderTabs(){
+  const el=document.getElementById("tabs");
+  el.hidden=state.screen==="onboarding";
+  el.innerHTML=tabs.map(([k,l])=>`<button aria-current="${state.screen===k}" data-s="${k}">${icons[k]}${l}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>setScreen(b.dataset.s));
+}
+
+const V={};
+V.home=()=>`
+  <div><p class="muted small">Evening, ${state.ob.name}</p><h1>How are you right now?</h1></div>
+  <div class="mood">${[["1","Drained"],["2","Frustrated"],["3","Okay"],["4","Hopeful"],["5","Good"]].map(([n,l])=>`<button data-m="${n}" aria-pressed="${state.mood===n}"><b>${n}</b>${l}</button>`).join("")}</div>
+  <div class="card">
+    <span class="eyebrow">Talk it through</span>
+    <h3>Something happened? Vent first, then we'll look at it together.</h3>
+    <div class="row"><button class="btn" data-go="talk">Start talking</button><button class="btn ghost" data-go="talk">Send a voice note</button></div>
+  </div>
+  <div class="card warm">
+    <span class="eyebrow">From Alex · today</span>
+    <h3>A Date: 10-minute evening check-in</h3>
+    <p class="small">"I know this week was a lot. Can we sit down after the kids are asleep, no phones, and each share one high and one low?"</p>
+    <div class="row"><button class="btn warmb" data-toast="You said yes. Alex will be told.">Say yes</button><button class="btn ghost" data-toast="Suggested tomorrow instead.">Suggest another time</button></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Today's reframe</span>
+    <p>Lateness, lost keys and forgotten plans are usually symptoms of how an ADHD brain handles time. Name the symptom out loud, then fix it together.</p>
+  </div>`;
+V.talk=()=>`
+  <div><span class="eyebrow">Private to you</span><h2>Talk it through</h2></div>
+  <div class="chat" id="chat">${state.chat.map(m=>{
+    if(m.who==="me"&&m.voice)return `<div class="msg me"><div class="voice">${icons.mic.replace('<svg','<svg width="16" height="16"')}<div class="wave">${[8,14,10,17,6,12,16,9,13,7,15,10].map(h=>`<span style="height:${h}px"></span>`).join("")}</div><span class="small">0:14</span></div><div class="vtxt">"${esc(m.text)}"</div></div>`;
+    if(m.who==="me")return `<div class="msg me">${esc(m.text)}</div>`;
+    if(m.who==="typing")return `<div class="typing">Pocket Pal is thinking…</div>`;
+    return `<div class="msg pal"><p>${m.text}</p><p class="reframe">${m.reframe}</p><p>${m.next}</p><div class="acts"><button data-save="${state.chat.indexOf(m)}" class="${m.saved?"saved":""}">${m.saved?"Saved":"Save insight"}</button><button data-go="partner">Share as a Date</button><button data-play>Listen</button></div></div>`;
+  }).join("")}</div>
+  <div class="composer">
+    <button class="iconbtn mic ${state.rec?"rec":""}" id="mic" aria-label="${state.rec?"Stop recording":"Record a voice note"}">${icons.mic}</button>
+    <textarea id="msg" placeholder="${state.rec?"Recording… tap the mic to stop":"Say what happened…"}" aria-label="Message"></textarea>
+    <button class="iconbtn send" id="send" aria-label="Send">${icons.send}</button>
+  </div>`;
+V.saved=()=>`
+  <div><span class="eyebrow">Your notebook</span><h2>Saved insights</h2></div>
+  <p class="muted small">Only you can see these. Share one with ${state.ob.partnerName} when the time feels right.</p>
+  <div class="list">${state.saved.map(s=>`<div class="card"><span class="eyebrow">${s.date}</span><h3>${esc(s.title)}</h3><p class="small">${esc(s.text)}</p><div class="row"><button class="chip" data-toast="Shared with ${state.ob.partnerName}.">Share with ${state.ob.partnerName}</button></div></div>`).join("")}</div>`;
+V.partner=()=>`
+  <div><span class="eyebrow">You and ${state.ob.partnerName}</span><h2>Partner</h2></div>
+  <div class="card"><div class="row" style="align-items:center;justify-content:space-between"><div><h3>${state.ob.partnerName} joined</h3><p class="small muted">You each have a private space. Only what you choose to share crosses over.</p></div></div></div>
+  <div class="card warm">
+    <span class="eyebrow">Send a Date</span>
+    <h3>Pick something to do together</h3>
+    <div class="row" id="datepick">${["10-minute check-in","Appreciation swap","Tackle one task together","Share how I'm feeling"].map((d,i)=>`<button class="chip" aria-pressed="${i===3}">${d}</button>`).join("")}</div>
+    <div class="field"><label for="datenote">Your note</label><input id="datenote" value="I've been feeling stretched thin. Can we talk about the school run this weekend?"></div>
+    <div class="field"><label for="datewhen">When</label><select id="datewhen"><option>Saturday morning</option><option>Tonight after the kids sleep</option><option>Let ${state.ob.partnerName} pick</option></select></div>
+    <button class="btn warmb" data-toast="Date sent to ${state.ob.partnerName}.">Send Date</button>
+  </div>
+  <div class="card"><span class="eyebrow">Shared with you</span><h3>From ${state.ob.partnerName}: "Why I go quiet"</h3><p class="small">"When I feel I've failed again I shut down so I don't make it worse. It isn't me ignoring you."</p></div>`;
+V.plans=()=>`
+  <div><span class="eyebrow">Membership</span><h2>Choose your plan</h2></div>
+  <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Onboarding for you and your partner</li><li>5 talk sessions a month</li><li>Save up to 10 insights</li></ul><button class="btn ghost">Current plan</button></div>
+  <div class="plan best"><span class="tag">Couples</span><h3>Pocket Pal Plus</h3><div class="price">$9.99 <small>/ month per couple</small></div><ul><li>Unlimited talk sessions, text and voice</li><li>Spoken replies</li><li>Unlimited saved insights</li><li>Dates and shared insights with your partner</li><li>Both partners covered on one plan</li></ul><button class="btn" data-toast="Checkout would open here.">Start 7-day free trial</button></div>
+  <p class="note">Prices are placeholders for the mockup. Cancel anytime.</p>`;
+V.onboarding=()=>{
+  const st=state.obStep, total=4, ob=state.ob;
+  const bar=`<div class="steps">${Array.from({length:total},(_,i)=>`<span class="${i<=st?"on":""}"></span>`).join("")}</div>`;
+  let body="";
+  if(st===0)body=`<div><span class="eyebrow">Step 1 of 4 · About you</span><h1>Let's start with you, not your partner.</h1></div>
+    <p class="muted small">This helps Pocket Pal see the whole picture. Pick any that apply, or none.</p>
+    <div class="row" data-set="conds">${["ADHD","Bipolar","PMDD / PMS","Depression","Anxiety","PTSD","Chronic stress","None of these"].map(c=>`<button class="chip" aria-pressed="${ob.conds.has(c)}">${c}</button>`).join("")}</div>`;
+  if(st===1)body=`<div><span class="eyebrow">Step 2 of 4 · Your patterns</span><h1>What might you bring to the tension?</h1></div>
+    <p class="muted small">No judgement. Everyone brings something. Pick what feels true.</p>
+    <div class="row" data-set="patterns">${["I take over tasks instead of asking","I nag or remind a lot","I go quiet when I'm hurt","I keep score","I get angry fast when tired","I find it hard to ask for help"].map(c=>`<button class="chip" aria-pressed="${ob.patterns.has(c)}">${c}</button>`).join("")}</div>`;
+  if(st===2)body=`<div><span class="eyebrow">Step 3 of 4 · Home life</span><h1>Do you have children?</h1></div>
+    <div class="seg" id="kids">${["0","1","2","3+"].slice(0,3).map(k=>`<button class="chip" aria-pressed="${ob.kids===k}">${k==="0"?"No":k}</button>`).join("")}</div>
+    <div class="field"><label for="ages">Their ages (optional)</label><input id="ages" value="6 and 9"></div>`;
+  if(st===3)body=`<div><span class="eyebrow">Step 4 of 4 · Your partner</span><h1>Just a few basics about your partner.</h1></div>
+    <div class="field"><label for="pname">First name</label><input id="pname" value="${ob.partnerName}"></div>
+    <div class="field"><label for="padhd">ADHD</label><select id="padhd"><option>Diagnosed</option><option>Suspected</option><option>Both of us have ADHD</option></select></div>
+    <div class="field"><label for="page">Age</label><input id="page" inputmode="numeric" value="${ob.partnerAge}"></div>
+    <p class="muted small">You can invite ${ob.partnerName} later. They'll do their own onboarding and won't see yours.</p>`;
+  return bar+body+`<div class="navrow"><button class="btn ghost" id="obBack" ${st===0?"disabled":""}>Back</button><button class="btn" id="obNext">${st===total-1?"Finish":"Continue"}</button></div>`;
+};
+
+function render(){
+  renderSwitcher();renderTabs();
+  const el=document.getElementById("screen");
+  el.innerHTML=V[state.screen]()+(state.toast?`<div class="toast" role="status">${esc(state.toast)}</div>`:"");
+  wire(el);
+}
+function wire(el){
+  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setScreen(b.dataset.go));
+  el.querySelectorAll("[data-toast]").forEach(b=>b.onclick=()=>toast(b.dataset.toast));
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{state.mood=b.dataset.m;render()});
+  el.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>toast("Spoken replies come in the real app."));
+  el.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const m=state.chat[+b.dataset.save];if(!m.saved){m.saved=true;state.saved.unshift({date:"Today",title:"From today's talk",text:m.reframe.replace(/<[^>]+>/g,"")});toast("Saved to your notebook.")}else render()});
+  el.querySelectorAll("#datepick .chip,#kids .chip").forEach(b=>b.onclick=()=>{b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");if(b.parentElement.id==="kids")state.ob.kids=b.textContent==="No"?"0":b.textContent;});
+  el.querySelectorAll("[data-set]").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const s=state.ob[g.dataset.set];s.has(b.textContent)?s.delete(b.textContent):s.add(b.textContent);b.setAttribute("aria-pressed",s.has(b.textContent))}));
+  const next=el.querySelector("#obNext"),back=el.querySelector("#obBack");
+  if(next)next.onclick=()=>{const p=el.querySelector("#pname");if(p&&p.value.trim())state.ob.partnerName=p.value.trim();if(state.obStep<3){state.obStep++;render()}else{setScreen("home");toast("You're set up.")}};
+  if(back)back.onclick=()=>{if(state.obStep>0){state.obStep--;render()}};
+  const send=el.querySelector("#send"),mic=el.querySelector("#mic"),ta=el.querySelector("#msg");
+  if(send)send.onclick=()=>{const t=ta.value.trim();if(!t)return;state.chat.push({who:"me",text:t});reply()};
+  if(ta)ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send.click()}};
+  if(mic)mic.onclick=()=>{if(!state.rec){state.rec=true;render()}else{state.rec=false;state.chat.push({who:"me",voice:true,text:voiceSample});reply()}};
+  const chat=el.querySelector("#chat");if(chat)chat.lastElementChild?.scrollIntoView({block:"nearest"});
+}
+function reply(){
+  state.chat.push({who:"typing"});render();
+  setTimeout(()=>{state.chat=state.chat.filter(m=>m.who!=="typing");const r=replies[state.replyIdx++%replies.length];state.chat.push({who:"pal",...r,saved:false});render()},1000);
+}
+render();
+</script>
