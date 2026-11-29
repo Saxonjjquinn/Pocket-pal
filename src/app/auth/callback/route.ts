@@ -4,10 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const nextParam = searchParams.get("next") ?? "";
+  // Only allow same-site paths, never another domain.
+  const next = /^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(nextParam) ? nextParam : "/home";
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}/home`);
+    if (!error) return NextResponse.redirect(`${origin}${next}`);
   }
   return NextResponse.redirect(`${origin}/login`);
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { saveInsight } from "../actions";
+import { shareInsight } from "../partner/actions";
 
 export type ChatMessage = { id?: string; role: "user" | "assistant"; content: string; viaVoice?: boolean };
 
@@ -25,7 +26,15 @@ function getRecognition(): Recognition | null {
   return Ctor ? new Ctor() : null;
 }
 
-export default function Chat({ initialConversationId, initialMessages }: { initialConversationId: string | null; initialMessages: ChatMessage[] }) {
+export default function Chat({
+  initialConversationId,
+  initialMessages,
+  partnerName,
+}: {
+  initialConversationId: string | null;
+  initialMessages: ChatMessage[];
+  partnerName: string | null;
+}) {
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [text, setText] = useState("");
@@ -33,6 +42,7 @@ export default function Chat({ initialConversationId, initialMessages }: { initi
   const [recording, setRecording] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [saved, setSaved] = useState<Record<number, boolean>>({});
+  const [shared, setShared] = useState<Record<number, boolean>>({});
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<Recognition | null>(null);
@@ -119,6 +129,13 @@ export default function Chat({ initialConversationId, initialMessages }: { initi
     else setSaved((s) => ({ ...s, [index]: true }));
   }
 
+  async function onShare(index: number) {
+    if (shared[index]) return;
+    const res = await shareInsight(messages[index].content);
+    if (res.error) setError(res.error);
+    else setShared((s) => ({ ...s, [index]: true }));
+  }
+
   function onListen(index: number) {
     const synth = window.speechSynthesis;
     if (!synth) return;
@@ -157,6 +174,11 @@ export default function Chat({ initialConversationId, initialMessages }: { initi
               {m.content && !(busy && i === messages.length - 1) && (
                 <div className="acts">
                   <button type="button" className={saved[i] ? "on" : ""} onClick={() => onSave(i)}>{saved[i] ? "Saved" : "Save insight"}</button>
+                  {partnerName && (
+                    <button type="button" className={shared[i] ? "on" : ""} onClick={() => onShare(i)}>
+                      {shared[i] ? `Shared with ${partnerName}` : `Share with ${partnerName}`}
+                    </button>
+                  )}
                   <button type="button" onClick={() => onListen(i)}>{speaking === i ? "Stop" : "Listen"}</button>
                 </div>
               )}

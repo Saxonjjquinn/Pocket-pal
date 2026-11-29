@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
+import { dateTypeLabel, getCouple } from "@/lib/couple";
 
 const REFRAMES = [
   "Lateness, lost keys and forgotten plans are usually about how an ADHD brain handles time. Name the symptom out loud, then fix it together.",
@@ -10,7 +11,19 @@ const REFRAMES = [
 ];
 
 export default async function HomePage() {
-  const { supabase, profile } = await requireOnboardedUser();
+  const { supabase, user, profile } = await requireOnboardedUser();
+  const { couple, linked, partnerName } = await getCouple(supabase, user.id);
+  const { data: waiting } = linked && couple
+    ? await supabase
+        .from("shared_items")
+        .select("id, kind, date_type, body")
+        .eq("couple_id", couple.id)
+        .neq("from_user", user.id)
+        .eq("status", "sent")
+        .order("created_at", { ascending: false })
+        .limit(1)
+    : { data: null };
+  const pending = waiting?.[0];
   const { data: recent } = await supabase
     .from("insights")
     .select("id, title, created_at")
@@ -29,6 +42,21 @@ export default async function HomePage() {
         <h3>Something happened? Vent first, then we&apos;ll look at it together.</h3>
         <div className="row"><Link className="btn" href="/talk">Start talking</Link></div>
       </div>
+      {pending && (
+        <div className="card warm">
+          <span className="eyebrow">From {partnerName}</span>
+          <h3>{pending.kind === "date" ? dateTypeLabel(pending.date_type) : "They shared something with you"}</h3>
+          <p className="small" style={{ whiteSpace: "pre-wrap" }}>{pending.body.slice(0, 280)}</p>
+          <div className="row"><Link className="btn" href="/partner">Open</Link></div>
+        </div>
+      )}
+      {!couple && (
+        <div className="card">
+          <span className="eyebrow">Your partner</span>
+          <p className="small">Invite your partner to their own private space, so you can send each other Dates and share insights.</p>
+          <div className="row"><Link className="btn ghost" href="/partner">Invite your partner</Link></div>
+        </div>
+      )}
       <div className="card">
         <span className="eyebrow">Today&apos;s reframe</span>
         <p>{reframe}</p>

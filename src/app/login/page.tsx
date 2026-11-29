@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+function nextQuery() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && /^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(next) ? `?next=${encodeURIComponent(next)}` : "";
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -15,7 +20,7 @@ export default function Login() {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback${nextQuery()}` },
     });
     if (error) {
       setError(error.message);

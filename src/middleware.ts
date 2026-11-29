@@ -34,6 +34,8 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublic && !path.startsWith("/api")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.search = "";
+    if (path !== "/home") url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
   return response;

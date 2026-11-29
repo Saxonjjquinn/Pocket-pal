@@ -1,8 +1,10 @@
 import { requireOnboardedUser } from "@/lib/session";
+import { getCouple } from "@/lib/couple";
 import Chat, { type ChatMessage } from "./chat";
 
 export default async function TalkPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
-  const { supabase } = await requireOnboardedUser();
+  const { supabase, user } = await requireOnboardedUser();
+  const { linked, partnerName } = await getCouple(supabase, user.id);
   const { new: fresh } = await searchParams;
 
   let conversationId: string | null = null;
@@ -26,5 +28,5 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
     }
   }
 
-  return <Chat key={conversationId ?? "new"} initialConversationId={conversationId} initialMessages={messages} />;
+  return <Chat key={conversationId ?? "new"} initialConversationId={conversationId} initialMessages={messages} partnerName={linked ? partnerName : null} />;
 }
