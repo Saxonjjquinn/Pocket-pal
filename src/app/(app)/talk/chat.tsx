@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { saveInsight } from "../actions";
 import { shareInsight } from "../partner/actions";
+import { splitSources } from "@/lib/knowledge";
 
 export type ChatMessage = { id?: string; role: "user" | "assistant"; content: string; viaVoice?: boolean };
 
@@ -124,14 +125,14 @@ export default function Chat({
 
   async function onSave(index: number) {
     if (saved[index]) return;
-    const res = await saveInsight(messages[index].id ?? null, messages[index].content);
+    const res = await saveInsight(messages[index].id ?? null, splitSources(messages[index].content).clean);
     if ("error" in res) setError(res.error);
     else setSaved((s) => ({ ...s, [index]: true }));
   }
 
   async function onShare(index: number) {
     if (shared[index]) return;
-    const res = await shareInsight(messages[index].content);
+    const res = await shareInsight(splitSources(messages[index].content).clean);
     if (res.error) setError(res.error);
     else setShared((s) => ({ ...s, [index]: true }));
   }
@@ -145,7 +146,7 @@ export default function Chat({
       return;
     }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(messages[index].content);
+    const u = new SpeechSynthesisUtterance(splitSources(messages[index].content).clean);
     u.rate = 0.95;
     u.onend = () => setSpeaking(null);
     setSpeaking(index);
@@ -170,7 +171,15 @@ export default function Chat({
             <div key={i} className="msg me">{m.viaVoice ? "🎙 " : ""}{m.content}</div>
           ) : (
             <div key={i} className="msg pal">
-              {m.content || "Pocket Pal is thinking…"}
+              {m.content ? splitSources(m.content).clean : "Pocket Pal is thinking…"}
+              {m.content && !(busy && i === messages.length - 1) && splitSources(m.content).sources.length > 0 && (
+                <div className="sources">
+                  <span>Learn more:</span>
+                  {splitSources(m.content).sources.map((s) => (
+                    <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                  ))}
+                </div>
+              )}
               {m.content && !(busy && i === messages.length - 1) && (
                 <div className="acts">
                   <button type="button" className={saved[i] ? "on" : ""} onClick={() => onSave(i)}>{saved[i] ? "Saved" : "Save insight"}</button>
