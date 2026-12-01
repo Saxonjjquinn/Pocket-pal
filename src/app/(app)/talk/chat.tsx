@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { saveInsight } from "../actions";
 import { shareInsight } from "../partner/actions";
-import { splitSources } from "@/lib/knowledge";
+import { splitSources, type Source } from "@/lib/knowledge";
 
 export type ChatMessage = { id?: string; role: "user" | "assistant"; content: string; viaVoice?: boolean };
 
@@ -27,6 +27,28 @@ function getRecognition(): Recognition | null {
   return Ctor ? new Ctor() : null;
 }
 
+// Softer, more natural female voices that ship with common devices, best first.
+const PREFERRED_VOICES = [
+  "Karen (Premium)", "Karen (Enhanced)", "Catherine", "Zoe (Premium)", "Ava (Premium)", "Serena (Premium)",
+  "Samantha (Enhanced)", "Microsoft Natasha Online (Natural)", "Microsoft Libby Online (Natural)",
+  "Microsoft Aria Online (Natural)", "Microsoft Jenny Online (Natural)", "Google UK English Female",
+  "Karen", "Zoe", "Ava", "Serena", "Moira", "Tessa", "Samantha", "Google US English",
+];
+
+function pickVoice(): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis?.getVoices() ?? [];
+  const english = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
+  for (const name of PREFERRED_VOICES) {
+    const v = english.find((x) => x.name === name || x.name.startsWith(name + " ("));
+    if (v) return v;
+  }
+  return (
+    english.find((v) => /natural|premium|enhanced/i.test(v.name) && /female|karen|zoe|ava|serena|samantha|natasha|libby|aria|jenny|sonia|catherine/i.test(v.name)) ??
+    english.find((v) => /female/i.test(v.name)) ??
+    null
+  );
+}
+
 export default function Chat({
   initialConversationId,
   initialMessages,
@@ -46,6 +68,7 @@ export default function Chat({
   const [shared, setShared] = useState<Record<number, boolean>>({});
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const recRef = useRef<Recognition | null>(null);
   const usedVoice = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -60,6 +83,10 @@ export default function Chat({
   }, [messages]);
   useEffect(() => () => {
     window.speechSynthesis?.cancel();
+  }, []);
+  // Some browsers load their voice list late, so ask once now to warm it up.
+  useEffect(() => {
+    window.speechSynthesis?.getVoices();
   }, []);
 
   function toggleMic() {
@@ -155,17 +182,45 @@ export default function Chat({
     }
     synth.cancel();
     const u = new SpeechSynthesisUtterance(splitSources(messages[index].content).clean);
-    u.rate = 0.95;
+    const voice = pickVoice();
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    }
+    u.rate = 0.92;
+    u.pitch = 1.05;
     u.onend = () => setSpeaking(null);
     setSpeaking(index);
     synth.speak(u);
   }
 
+  // Every source cited in this talk, in the order they first appear.
+  const allSources: Source[] = [];
+  for (const m of messages) {
+    if (m.role !== "assistant" || !m.content) continue;
+    for (const src of splitSources(m.content).sources) if (!allSources.some((x) => x.id === src.id)) allSources.push(src);
+  }
+
   return (
     <main className="screen">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="row" style={{ justifyContent: "space-between", position: "relative" }}>
         <div><span className="eyebrow">Private to you</span><h2>Talk it through</h2></div>
-        {messages.length > 0 && <Link className="chip" href="/talk?new=1">New talk</Link>}
+        <div className="row">
+          {messages.length > 0 && <Link className="chip" href="/talk?new=1">New talk</Link>}
+          <button type="button" className="chip" aria-label="Sources for this talk" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>⋯</button>
+        </div>
+        {menuOpen && (
+          <div className="menu" role="dialog" aria-label="Sources">
+            <strong className="small">Sources in this talk</strong>
+            {allSources.length === 0 ? (
+              <p className="muted small">No sources yet. When Pocket Pal uses a fact from its guide, the source will show here.</p>
+            ) : (
+              allSources.map((src) => (
+                <a key={src.id} href={src.url} target="_blank" rel="noopener noreferrer">{src.title}</a>
+              ))
+            )}
+          </div>
+        )}
       </div>
 
       <div className="chat">
@@ -180,14 +235,6 @@ export default function Chat({
           ) : (
             <div key={i} className="msg pal">
               {m.content ? splitSources(m.content).clean : "Pocket Pal is thinking…"}
-              {m.content && !(busy && i === messages.length - 1) && splitSources(m.content).sources.length > 0 && (
-                <div className="sources">
-                  <span>Learn more:</span>
-                  {splitSources(m.content).sources.map((s) => (
-                    <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
-                  ))}
-                </div>
-              )}
               {m.content && !(busy && i === messages.length - 1) && (
                 <div className="acts">
                   <button type="button" className={saved[i] ? "on" : ""} onClick={() => onSave(i)}>{saved[i] ? "Saved" : "Save insight"}</button>

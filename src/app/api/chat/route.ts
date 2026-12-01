@@ -10,6 +10,18 @@ export const maxDuration = 60;
 const anthropic = new Anthropic();
 const HISTORY_LIMIT = 40;
 
+// Plain-language explanation of an API failure, so the person sees why there's no reply.
+function friendlyError(err: unknown): string {
+  const status = err instanceof Anthropic.APIError ? err.status : undefined;
+  const message = err instanceof Error ? err.message.toLowerCase() : "";
+  if (status === 401 || status === 403)
+    return "Pocket Pal can't reach its AI right now because the AI key isn't working. (Setup issue: check ANTHROPIC_API_KEY in Vercel.)";
+  if (message.includes("credit balance"))
+    return "Pocket Pal can't reach its AI right now because the AI account has no credit. (Setup issue: add credit in the Claude Console under Billing.)";
+  if (status === 429 || status === 529) return "Pocket Pal is busy right now. Please send that again in a minute.";
+  return "Sorry, I lost my train of thought. Please send that again.";
+}
+
 export async function POST(req: Request) {
   const supabase = await createClient();
   const {
@@ -104,7 +116,7 @@ export async function POST(req: Request) {
         }
       } catch (err) {
         console.error("chat stream failed", err);
-        controller.enqueue(encoder.encode("\n\nSorry, I lost my train of thought. Please send that again."));
+        controller.enqueue(encoder.encode((full ? "\n\n" : "") + friendlyError(err)));
       } finally {
         controller.close();
       }
