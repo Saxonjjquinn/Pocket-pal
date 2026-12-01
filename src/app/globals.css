@@ -76,3 +76,5 @@ button:disabled { opacity: .5; cursor: default; }
 .mic.rec { background: var(--warm); color: #1d1306; }
 .send { background: var(--accent); color: var(--accent-ink); }
 .footnote { font-size: .75rem; color: var(--muted); text-align: center; }
+.sources { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; font-size: .78rem; white-space: normal; }
+.sources span { color: var(--muted); }

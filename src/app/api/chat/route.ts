@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { SYSTEM_INSTRUCTIONS, userContext } from "@/lib/prompt";
+import { GUIDE } from "@/lib/knowledge";
 import type { Profile } from "@/lib/profile";
 
 export const runtime = "nodejs";
@@ -68,7 +69,8 @@ export async function POST(req: Request) {
     thinking: { type: "adaptive" },
     output_config: { effort: "medium" },
     system: [
-      { type: "text", text: SYSTEM_INSTRUCTIONS, cache_control: { type: "ephemeral" } },
+      { type: "text", text: SYSTEM_INSTRUCTIONS },
+      { type: "text", text: GUIDE, cache_control: { type: "ephemeral" } },
       { type: "text", text: userContext(profile ?? null) },
     ],
     messages,
