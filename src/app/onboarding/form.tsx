@@ -17,8 +17,19 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
   const [conditionsOther, setConditionsOther] = useState(savedOther);
   const [patterns, setPatterns] = useState<string[]>(initial?.patterns ?? []);
   const [patternNotes, setPatternNotes] = useState(initial?.pattern_notes ?? "");
-  const [kidsCount, setKidsCount] = useState(initial?.kids_count ?? "0");
-  const [kidsAges, setKidsAges] = useState(initial?.kids_ages ?? "");
+  const initialCount = initial?.kids_count === "3+" ? 3 : parseInt(initial?.kids_count ?? "0", 10) || 0;
+  const [kidsCount, setKidsCount] = useState(initialCount);
+  const [moreOn, setMoreOn] = useState(initialCount > 3);
+  const [childAges, setChildAges] = useState<string[]>(
+    (initial?.kids_ages ?? "").split(",").map((a) => a.trim()).filter(Boolean),
+  );
+  const setAge = (i: number, v: string) =>
+    setChildAges((ages) => {
+      const copy = [...ages];
+      while (copy.length <= i) copy.push("");
+      copy[i] = v.replace(/[^0-9]/g, "").slice(0, 2);
+      return copy;
+    });
   const [partnerName, setPartnerName] = useState(initial?.partner_name ?? "");
   const [partnerAdhd, setPartnerAdhd] = useState(initial?.partner_adhd ?? PARTNER_ADHD[0]);
   const [partnerAge, setPartnerAge] = useState(initial?.partner_age?.toString() ?? "");
@@ -33,7 +44,7 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
     setError(null);
     startTransition(async () => {
       const res = await saveOnboarding({
-        displayName, conditions, conditionsOther: otherOn ? conditionsOther : "", patterns, patternNotes, kidsCount, kidsAges, partnerName, partnerAdhd, partnerAge,
+        displayName, conditions, conditionsOther: otherOn ? conditionsOther : "", patterns, patternNotes, kidsCount: String(kidsCount), kidsAges: childAges.slice(0, kidsCount).filter(Boolean).join(", "), partnerName, partnerAdhd, partnerAge,
       });
       if (res?.error) setError(res.error);
     });
@@ -88,14 +99,49 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
           <>
             <div><span className="eyebrow">Step 3 of 4 · Home life</span><h1>Do you have children?</h1></div>
             <div className="row">
-              {["0", "1", "2", "3+"].map((k) => (
-                <button type="button" key={k} className="chip" aria-pressed={kidsCount === k} onClick={() => setKidsCount(k)}>{k === "0" ? "No" : k}</button>
+              {[0, 1, 2, 3].map((k) => (
+                <button
+                  type="button"
+                  key={k}
+                  className="chip"
+                  aria-pressed={!moreOn && kidsCount === k}
+                  onClick={() => { setMoreOn(false); setKidsCount(k); }}
+                >
+                  {k === 0 ? "No" : k}
+                </button>
               ))}
+              <button type="button" className="chip" aria-pressed={moreOn} onClick={() => { setMoreOn(true); if (kidsCount < 4) setKidsCount(4); }}>More</button>
             </div>
-            {kidsCount !== "0" && (
+            {moreOn && (
               <div className="field">
-                <label htmlFor="ages">Their ages (optional)</label>
-                <input id="ages" value={kidsAges} onChange={(e) => setKidsAges(e.target.value)} />
+                <label htmlFor="kidsnum">How many children?</label>
+                <input
+                  id="kidsnum"
+                  type="number"
+                  inputMode="numeric"
+                  min={4}
+                  max={12}
+                  value={kidsCount}
+                  onChange={(e) => setKidsCount(Math.min(12, Math.max(0, parseInt(e.target.value, 10) || 0)))}
+                />
+              </div>
+            )}
+            {kidsCount > 0 && (
+              <div className="field">
+                <span className="small" style={{ fontWeight: 600 }}>Their ages (optional)</span>
+                <div className="row">
+                  {Array.from({ length: kidsCount }, (_, i) => (
+                    <input
+                      key={i}
+                      aria-label={`Age of child ${i + 1}`}
+                      placeholder={`Child ${i + 1}`}
+                      inputMode="numeric"
+                      value={childAges[i] ?? ""}
+                      onChange={(e) => setAge(i, e.target.value)}
+                      style={{ width: "6.5rem" }}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </>

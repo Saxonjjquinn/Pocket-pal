@@ -32,8 +32,14 @@ export async function saveOnboarding(input: OnboardingInput): Promise<{ error: s
     ],
     patterns: input.patterns.filter((p) => PATTERNS.includes(p)),
     pattern_notes: input.patternNotes.trim().slice(0, 500) || null,
-    kids_count: ["0", "1", "2", "3+"].includes(input.kidsCount) ? input.kidsCount : null,
-    kids_ages: input.kidsAges.trim().slice(0, 60) || null,
+    kids_count: /^([0-9]|1[0-2])$/.test(input.kidsCount) ? input.kidsCount : null,
+    kids_ages:
+      input.kidsAges
+        .split(",")
+        .map((a) => a.trim())
+        .filter((a) => /^[0-9]{1,2}$/.test(a))
+        .slice(0, 12)
+        .join(", ") || null,
     partner_name: input.partnerName.trim().slice(0, 60) || null,
     partner_adhd: PARTNER_ADHD.includes(input.partnerAdhd) ? input.partnerAdhd : null,
     partner_age: Number.isFinite(age) && age > 15 && age < 110 ? age : null,
