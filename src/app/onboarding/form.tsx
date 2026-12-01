@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CONDITIONS, OTHER_PREFIX, PATTERNS, PARTNER_ADHD, type Profile } from "@/lib/profile";
+import { CONDITIONS, OTHER_PREFIX, PATTERNS, PARTNER_ADHD, TREATMENTS, type Medication, type Profile } from "@/lib/profile";
 import { saveOnboarding } from "./actions";
 
 const TOTAL = 4;
@@ -33,6 +33,20 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
   const [partnerName, setPartnerName] = useState(initial?.partner_name ?? "");
   const [partnerAdhd, setPartnerAdhd] = useState(initial?.partner_adhd ?? PARTNER_ADHD[0]);
   const [partnerAge, setPartnerAge] = useState(initial?.partner_age?.toString() ?? "");
+  const [treatTypes, setTreatTypes] = useState<string[]>(initial?.partner_treatment?.types ?? []);
+  const [meds, setMeds] = useState<Medication[]>(
+    initial?.partner_treatment?.medications?.length ? initial.partner_treatment.medications : [{ name: "", dose: "" }],
+  );
+  const [treatOther, setTreatOther] = useState(initial?.partner_treatment?.other ?? "");
+  const toggleTreatment = (v: string) =>
+    setTreatTypes((cur) => {
+      if (cur.includes(v)) return cur.filter((x) => x !== v);
+      // "No treatment" and "Not sure" stand alone.
+      if (v === "No treatment" || v === "Not sure") return [v];
+      return [...cur.filter((x) => x !== "No treatment" && x !== "Not sure"), v];
+    });
+  const setMed = (i: number, key: keyof Medication, v: string) =>
+    setMeds((m) => m.map((x, j) => (j === i ? { ...x, [key]: v } : x)));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -44,7 +58,7 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
     setError(null);
     startTransition(async () => {
       const res = await saveOnboarding({
-        displayName, conditions, conditionsOther: otherOn ? conditionsOther : "", patterns, patternNotes, kidsCount: String(kidsCount), kidsAges: childAges.slice(0, kidsCount).filter(Boolean).join(", "), partnerName, partnerAdhd, partnerAge,
+        displayName, conditions, conditionsOther: otherOn ? conditionsOther : "", patterns, patternNotes, kidsCount: String(kidsCount), kidsAges: childAges.slice(0, kidsCount).filter(Boolean).join(", "), partnerName, partnerAdhd, partnerAge, partnerTreatment: { types: treatTypes, medications: meds, other: treatOther },
       });
       if (res?.error) setError(res.error);
     });
@@ -164,6 +178,52 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
               <label htmlFor="page">Age (optional)</label>
               <input id="page" inputMode="numeric" value={partnerAge} onChange={(e) => setPartnerAge(e.target.value)} />
             </div>
+            <div className="field">
+              <span className="small" style={{ fontWeight: 600 }}>Treatment (optional)</span>
+              <p className="muted small">What helps {partnerName || "your partner"} with their ADHD right now? Pick any.</p>
+              <div className="row">
+                {TREATMENTS.map((t) => (
+                  <button type="button" key={t} className="chip" aria-pressed={treatTypes.includes(t)} onClick={() => toggleTreatment(t)}>{t}</button>
+                ))}
+              </div>
+            </div>
+            {treatTypes.includes("Medication") && (
+              <div className="field">
+                <span className="small" style={{ fontWeight: 600 }}>Medication</span>
+                {meds.map((m, i) => (
+                  <div className="row" key={i} style={{ flexWrap: "nowrap" }}>
+                    <input
+                      aria-label={`Medication ${i + 1} name`}
+                      placeholder="Name, e.g. Vyvanse"
+                      value={m.name}
+                      maxLength={60}
+                      onChange={(e) => setMed(i, "name", e.target.value)}
+                      style={{ flex: 2, minWidth: 0 }}
+                    />
+                    <input
+                      aria-label={`Medication ${i + 1} dose`}
+                      placeholder="Dose, e.g. 30 mg"
+                      value={m.dose}
+                      maxLength={30}
+                      onChange={(e) => setMed(i, "dose", e.target.value)}
+                      style={{ flex: 1, minWidth: 0 }}
+                    />
+                    {meds.length > 1 && (
+                      <button type="button" className="chip" aria-label={`Remove medication ${i + 1}`} onClick={() => setMeds(meds.filter((_, j) => j !== i))}>✕</button>
+                    )}
+                  </div>
+                ))}
+                {meds.length < 6 && (
+                  <button type="button" className="chip" style={{ alignSelf: "flex-start" }} onClick={() => setMeds([...meds, { name: "", dose: "" }])}>+ Add another medication</button>
+                )}
+              </div>
+            )}
+            {treatTypes.includes("Other") && (
+              <div className="field">
+                <label htmlFor="treatother">Other treatment</label>
+                <input id="treatother" maxLength={200} value={treatOther} onChange={(e) => setTreatOther(e.target.value)} placeholder="e.g. diet changes, mindfulness" />
+              </div>
+            )}
           </>
         )}
 

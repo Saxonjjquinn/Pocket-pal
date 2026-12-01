@@ -9,6 +9,7 @@ export type Profile = {
   partner_name: string | null;
   partner_adhd: string | null;
   partner_age: number | null;
+  partner_treatment: PartnerTreatment | null;
   onboarded_at: string | null;
 };
 
@@ -42,3 +43,16 @@ export const PATTERNS = [
 ];
 
 export const PARTNER_ADHD = ["Diagnosed", "Suspected", "We both have ADHD"];
+
+export type Medication = { name: string; dose: string };
+export type PartnerTreatment = { types?: string[]; medications?: Medication[]; other?: string };
+
+export const TREATMENTS = [
+  "Medication",
+  "Therapy / counselling",
+  "ADHD coaching",
+  "Exercise",
+  "Other",
+  "No treatment",
+  "Not sure",
+];
