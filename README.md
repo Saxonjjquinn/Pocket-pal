@@ -15,7 +15,7 @@ Proposed stack: Next.js, Supabase (auth, database, voice-note storage), the Clau
 
 You need three free accounts: [Supabase](https://supabase.com), [Anthropic](https://console.anthropic.com) and [Vercel](https://vercel.com).
 
-1. **Supabase.** Create a project. In **SQL Editor**, paste and run each file in `supabase/migrations/` in order (`0001_init.sql`, then `0002_couples.sql`). In **Project Settings > API**, copy the Project URL and the `anon` public key.
+1. **Supabase.** Create a project. In **SQL Editor**, paste and run each file in `supabase/migrations/` in order (`0001_init.sql`, `0002_couples.sql`, then `0003_partner_treatment.sql`). In **Project Settings > API**, copy the Project URL and the `anon` public key.
 2. **Anthropic.** In the Console, create an API key and add some credit under Billing.
 3. **Vercel.** Import this GitHub repo as a new project. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY`, then deploy.
 4. **Back in Supabase**, go to **Authentication > URL Configuration**. Set the Site URL to your Vercel address and add `https://<your-vercel-address>/**` to the Redirect URLs (the `**` lets invite links bring your partner back to the right page).

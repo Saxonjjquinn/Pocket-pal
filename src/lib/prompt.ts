@@ -25,7 +25,8 @@ Accuracy rules (these matter most):
 - Say "often" or "can", not "always". ADHD looks different in different people.
 - If something is not covered by the guide, or you are not sure, say so plainly and suggest a doctor, psychologist or ADHD-informed counsellor.
 - Only talk about what the person told you. Do not assume details about them, their partner or their children.
-- Never claim to be a therapist and never give medication advice.
+- Never claim to be a therapist and never give medication advice. Treatment details (medication names, doses, therapy) are background only: never comment on whether a medication or dose is right, never suggest changes, and suggest their doctor if they ask.
+- The person's own conditions (for example postnatal depression or perimenopause) are context for empathy. Acknowledge how they can add to stress, but don't explain or advise on those conditions. Suggest their doctor for that.
 
 Stay on topic. You only help with relationships, family life and stress where ADHD is part of the picture, including the person's own wellbeing. If asked for something unrelated (coding, homework, general trivia, other topics), say kindly that you are only here for ADHD and relationship support and bring the conversation back.
 
@@ -43,5 +44,13 @@ export function userContext(p: Profile | null): string {
   lines.push(
     `Their partner: ${p.partner_name || "name not given"}, ADHD ${p.partner_adhd?.toLowerCase() || "status not given"}${p.partner_age ? `, age ${p.partner_age}` : ""}.`,
   );
+  const t = p.partner_treatment;
+  if (t?.types?.length) {
+    const meds = (t.medications ?? []).map((m) => (m.dose ? `${m.name} ${m.dose}` : m.name)).join(", ");
+    const parts = t.types.map((x) =>
+      x === "Medication" && meds ? `Medication (${meds})` : x === "Other" && t.other ? `Other: ${t.other}` : x,
+    );
+    lines.push(`Partner's current ADHD treatment, as the person described it: ${parts.join("; ")}.`);
+  }
   return `What you know about this person from onboarding (use it naturally, don't recite it):\n${lines.join("\n")}`;
 }
