@@ -42,7 +42,7 @@ button:disabled { opacity: .5; cursor: default; }
 .brand i { width: 22px; height: 22px; border-radius: 7px; background: var(--accent); display: inline-block; position: relative; }
 .brand i::after { content: ""; position: absolute; inset: 6px 5px 6px 9px; border-radius: 50%; background: var(--warm); }
 .screen { flex: 1; padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.tabs { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs a { padding: 12px 0; font-size: .8rem; color: var(--muted); text-align: center; text-decoration: none; }
 .tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 

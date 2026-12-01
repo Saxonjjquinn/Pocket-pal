@@ -7,6 +7,7 @@ const TABS = [
   { href: "/home", label: "Home" },
   { href: "/talk", label: "Talk" },
   { href: "/saved", label: "Saved" },
+  { href: "/partner", label: "Partner" },
 ];
 
 export default function Tabs() {
