@@ -50,9 +50,17 @@ export default function Chat({
   const usedVoice = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setVoiceSupported(!!getRecognition()), []);
-  useEffect(() => bottomRef.current?.scrollIntoView({ block: "end" }), [messages]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  // Effects use block bodies: newer browsers make scrollIntoView return a Promise,
+  // and React crashes if an effect returns anything but a clean-up function.
+  useEffect(() => {
+    setVoiceSupported(!!getRecognition());
+  }, []);
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+  }, []);
 
   function toggleMic() {
     if (recording) {
