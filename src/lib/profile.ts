@@ -14,13 +14,23 @@ export type Profile = {
 
 export const CONDITIONS = [
   "ADHD",
-  "Bipolar",
-  "PMDD / PMS",
-  "Depression",
+  "Autism",
   "Anxiety",
+  "Depression",
+  "Postnatal depression",
+  "Bipolar",
   "PTSD",
+  "OCD",
+  "PMDD / PMS",
+  "Perimenopause / menopause",
+  "Burnout",
   "Chronic stress",
+  "Chronic pain or illness",
+  "Grief or loss",
 ];
+
+// A free-text condition is stored in the same list as "Other: <text>".
+export const OTHER_PREFIX = "Other: ";
 
 export const PATTERNS = [
   "I take over tasks instead of asking",

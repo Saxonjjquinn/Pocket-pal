@@ -2,11 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CONDITIONS, PATTERNS, PARTNER_ADHD } from "@/lib/profile";
+import { CONDITIONS, OTHER_PREFIX, PATTERNS, PARTNER_ADHD } from "@/lib/profile";
 
 export type OnboardingInput = {
   displayName: string;
   conditions: string[];
+  conditionsOther: string;
   patterns: string[];
   patternNotes: string;
   kidsCount: string;
@@ -25,7 +26,10 @@ export async function saveOnboarding(input: OnboardingInput): Promise<{ error: s
   const { error } = await supabase.from("profiles").upsert({
     id: user.id,
     display_name: input.displayName.trim().slice(0, 60) || null,
-    conditions: input.conditions.filter((c) => CONDITIONS.includes(c)),
+    conditions: [
+      ...input.conditions.filter((c) => CONDITIONS.includes(c)),
+      ...(input.conditionsOther.trim() ? [OTHER_PREFIX + input.conditionsOther.trim().slice(0, 120)] : []),
+    ],
     patterns: input.patterns.filter((p) => PATTERNS.includes(p)),
     pattern_notes: input.patternNotes.trim().slice(0, 500) || null,
     kids_count: ["0", "1", "2", "3+"].includes(input.kidsCount) ? input.kidsCount : null,

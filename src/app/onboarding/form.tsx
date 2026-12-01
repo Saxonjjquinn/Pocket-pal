@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CONDITIONS, PATTERNS, PARTNER_ADHD, type Profile } from "@/lib/profile";
+import { CONDITIONS, OTHER_PREFIX, PATTERNS, PARTNER_ADHD, type Profile } from "@/lib/profile";
 import { saveOnboarding } from "./actions";
 
 const TOTAL = 4;
@@ -9,7 +9,12 @@ const TOTAL = 4;
 export default function OnboardingForm({ initial }: { initial: Profile | null }) {
   const [step, setStep] = useState(0);
   const [displayName, setDisplayName] = useState(initial?.display_name ?? "");
-  const [conditions, setConditions] = useState<string[]>(initial?.conditions ?? []);
+  const [conditions, setConditions] = useState<string[]>(
+    (initial?.conditions ?? []).filter((c) => !c.startsWith(OTHER_PREFIX)),
+  );
+  const savedOther = initial?.conditions.find((c) => c.startsWith(OTHER_PREFIX))?.slice(OTHER_PREFIX.length) ?? "";
+  const [otherOn, setOtherOn] = useState(!!savedOther);
+  const [conditionsOther, setConditionsOther] = useState(savedOther);
   const [patterns, setPatterns] = useState<string[]>(initial?.patterns ?? []);
   const [patternNotes, setPatternNotes] = useState(initial?.pattern_notes ?? "");
   const [kidsCount, setKidsCount] = useState(initial?.kids_count ?? "0");
@@ -28,7 +33,7 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
     setError(null);
     startTransition(async () => {
       const res = await saveOnboarding({
-        displayName, conditions, patterns, patternNotes, kidsCount, kidsAges, partnerName, partnerAdhd, partnerAge,
+        displayName, conditions, conditionsOther: otherOn ? conditionsOther : "", patterns, patternNotes, kidsCount, kidsAges, partnerName, partnerAdhd, partnerAge,
       });
       if (res?.error) setError(res.error);
     });
@@ -52,7 +57,14 @@ export default function OnboardingForm({ initial }: { initial: Profile | null })
               {CONDITIONS.map((c) => (
                 <button type="button" key={c} className="chip" aria-pressed={conditions.includes(c)} onClick={() => toggle(conditions, setConditions, c)}>{c}</button>
               ))}
+              <button type="button" className="chip" aria-pressed={otherOn} onClick={() => setOtherOn(!otherOn)}>Other</button>
             </div>
+            {otherOn && (
+              <div className="field">
+                <label htmlFor="other">Tell us what else applies (optional)</label>
+                <input id="other" maxLength={120} value={conditionsOther} onChange={(e) => setConditionsOther(e.target.value)} />
+              </div>
+            )}
           </>
         )}
 
