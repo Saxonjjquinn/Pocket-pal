@@ -17,7 +17,7 @@ You need three free accounts: [Supabase](https://supabase.com), [Anthropic](http
 
 1. **Supabase.** Create a project. In **SQL Editor**, paste and run each file in `supabase/migrations/` in order (`0001_init.sql`, `0002_couples.sql`, then `0003_partner_treatment.sql`). In **Project Settings > API**, copy the Project URL and the `anon` public key.
 2. **Anthropic.** In the Console, create an API key and add some credit under Billing.
-3. **Vercel.** Import this GitHub repo as a new project. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY`, then deploy.
+3. **Vercel.** Import this GitHub repo as a new project. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY`, then deploy. Optional: `ELEVENLABS_API_KEY` (and `ELEVENLABS_VOICE_ID`) for a natural voice on Listen; without it, Listen uses the device voice.
 4. **Back in Supabase**, go to **Authentication > URL Configuration**. Set the Site URL to your Vercel address and add `https://<your-vercel-address>/**` to the Redirect URLs (the `**` lets invite links bring your partner back to the right page).
 
 To run locally instead: copy `.env.example` to `.env.local`, fill it in, then `npm install` and `npm run dev`. Add `http://localhost:3000/**` to the Supabase Redirect URLs too.

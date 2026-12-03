@@ -70,6 +70,7 @@ export default function Chat({
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const recRef = useRef<Recognition | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const usedVoice = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -82,6 +83,7 @@ export default function Chat({
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
   useEffect(() => () => {
+    audioRef.current?.pause();
     window.speechSynthesis?.cancel();
   }, []);
   // Some browsers load their voice list late, so ask once now to warm it up.
@@ -172,16 +174,17 @@ export default function Chat({
     else setShared((s) => ({ ...s, [index]: true }));
   }
 
-  function onListen(index: number) {
+  function stopAudio() {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    window.speechSynthesis?.cancel();
+  }
+
+  // Fallback when the natural voice isn't available: the device's built-in voice.
+  function speakWithDevice(index: number, text: string) {
     const synth = window.speechSynthesis;
-    if (!synth) return;
-    if (speaking === index) {
-      synth.cancel();
-      setSpeaking(null);
-      return;
-    }
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(splitSources(messages[index].content).clean);
+    if (!synth) return setSpeaking(null);
+    const u = new SpeechSynthesisUtterance(text);
     const voice = pickVoice();
     if (voice) {
       u.voice = voice;
@@ -189,9 +192,37 @@ export default function Chat({
     }
     u.rate = 0.92;
     u.pitch = 1.05;
-    u.onend = () => setSpeaking(null);
-    setSpeaking(index);
+    u.onend = () => setSpeaking((s) => (s === index ? null : s));
     synth.speak(u);
+  }
+
+  async function onListen(index: number) {
+    if (speaking === index) {
+      stopAudio();
+      setSpeaking(null);
+      return;
+    }
+    stopAudio();
+    setSpeaking(index);
+    const text = splitSources(messages[index].content).clean;
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const url = URL.createObjectURL(await res.blob());
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        setSpeaking((s) => (s === index ? null : s));
+      };
+      await audio.play();
+    } catch {
+      speakWithDevice(index, text);
+    }
   }
 
   // Every source cited in this talk, in the order they first appear.
