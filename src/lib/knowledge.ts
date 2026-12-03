@@ -70,6 +70,18 @@ export const GUIDE = `POCKET PAL GUIDE (the facts you may rely on; the source ta
 const TAG = /\s*\[(S\d{1,2})\]/g;
 
 // Pulls [S1]-style tags out of a reply. Returns the clean text and the matching sources, in order of first use.
+// Tap-to-answer options the AI can add on its last line: [[choices: A | B | C]]
+const CHOICES = /\[\[choices:([^\]]*)\]\]\s*$/i;
+
+export function splitChoices(text: string): { body: string; choices: string[] } {
+  const m = text.match(CHOICES);
+  // While streaming, hide a choices line that has started but not finished.
+  const partial = text.lastIndexOf("[[");
+  if (!m) return { body: partial >= 0 && !text.slice(partial).includes("]]") ? text.slice(0, partial) : text, choices: [] };
+  const choices = m[1].split("|").map((c) => c.trim()).filter(Boolean).slice(0, 6);
+  return { body: text.slice(0, m.index), choices };
+}
+
 export function splitSources(text: string): { clean: string; sources: Source[] } {
   const ids: string[] = [];
   for (const m of text.matchAll(TAG)) if (!ids.includes(m[1])) ids.push(m[1]);
