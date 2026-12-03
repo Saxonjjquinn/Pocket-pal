@@ -237,7 +237,7 @@ export default function Chat({
             <div key={i} className="msg me">{m.viaVoice ? "🎙 " : ""}{m.content}</div>
           ) : (
             <div key={i} className="msg pal">
-              {m.content ? splitSources(m.content).clean : "Pocket Pal is thinking…"}
+              {m.content ? splitSources(m.content).clean : <span className="typing" role="status" aria-label="Pocket Pal is typing"><i /><i /><i /></span>}
               {m.content && !busy && i === messages.length - 1 && splitChoices(m.content).choices.length > 0 && (
                 <div className="choices" role="group" aria-label="Tap an answer, or type your own">
                   {splitChoices(m.content).choices.map((c) => (
