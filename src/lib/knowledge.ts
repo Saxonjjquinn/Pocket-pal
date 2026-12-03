@@ -15,6 +15,15 @@ export const SOURCES: Source[] = [
   { id: "S8", title: "Systematic review: emotion dysregulation as a core symptom of adult ADHD", url: "https://pubmed.ncbi.nlm.nih.gov/36608036/" },
   { id: "S9", title: "Shaw et al.: Emotional dysregulation and ADHD", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4282137/" },
   { id: "S10", title: "Study: experiences of romantic relationships for people with ADHD", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12662942/" },
+  { id: "S11", title: "NHS: Post-traumatic stress disorder (PTSD)", url: "https://www.nhs.uk/mental-health/conditions/post-traumatic-stress-disorder-ptsd/overview/" },
+  { id: "S12", title: "Blue Knot Foundation: What is complex trauma?", url: "https://blueknot.org.au/fact-sheets/what-is-complex-trauma-page/" },
+  { id: "S13", title: "Blue Knot Foundation: Impacts of trauma", url: "https://blueknot.org.au/resources/coping-strategies-impacts-and-healing/impacts/" },
+  { id: "S14", title: "NHS: PMDD (premenstrual dysphoric disorder)", url: "https://www.nhs.uk/conditions/pmdd-premenstrual-dysphoric-disorder/" },
+  { id: "S15", title: "healthdirect: Premenstrual dysphoric disorder (PMDD)", url: "https://www.healthdirect.gov.au/conditions/female-health/premenstrual-dysphoric-disorder-pmdd" },
+  { id: "S16", title: "Review: ADHD and the menstrual cycle", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10872410/" },
+  { id: "S17", title: "NHS: Postnatal depression", url: "https://www.nhs.uk/mental-health/conditions/post-natal-depression/overview/" },
+  { id: "S18", title: "healthdirect: Mental health and menopause", url: "https://www.healthdirect.gov.au/mental-health-and-menopause" },
+  { id: "S19", title: "Systematic review: strategies in emotion regulation", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11479914/" },
 ];
 
 export const GUIDE = `POCKET PAL GUIDE (the facts you may rely on; the source tags show where each comes from)
@@ -65,7 +74,35 @@ export const GUIDE = `POCKET PAL GUIDE (the facts you may rely on; the source ta
 
 10. Limits [S1]
 - ADHD explains some behaviour. It never excuses abuse, threats or violence.
-- Only a qualified professional can diagnose ADHD or advise on medication.`;
+- Only a qualified professional can diagnose ADHD or advise on medication.
+
+THE PERSON'S OWN WELLBEING (general information; it never replaces a doctor or psychologist)
+
+11. Trauma and PTSD [S11][S12][S13]
+- PTSD can develop after frightening or distressing events. Common signs are reliving the event (flashbacks, nightmares), avoiding reminders, feeling on edge or easily startled, trouble sleeping, irritability, and feeling numb or cut off.
+- Complex trauma comes from harm that is repeated or ongoing, often within relationships, and especially in childhood. This can include neglect: not having physical or emotional needs met, or not feeling safe, seen or cared for.
+- Childhood trauma and neglect can affect people as adults. It can shape how safe they feel with others, how they handle stress and big feelings, and how they see themselves (for example, feeling not good enough or that their needs don't matter).
+- Stress in a relationship can bring up old feelings. A partner not listening, for example, can hurt more when it echoes not being heard as a child.
+- People can and do recover. Trauma-informed therapy, safe and supportive relationships, and learning ways to calm the body all help. Effective PTSD treatments include trauma-focused talking therapies.
+
+12. PMDD and the menstrual cycle [S14][S15][S16]
+- PMDD (premenstrual dysphoric disorder) is a severe reaction to normal hormone changes in the cycle. In the week or two before a period, it can bring intense mood changes such as low mood, anxiety, anger, irritability, feeling overwhelmed or out of control, plus physical symptoms. Symptoms ease within a few days after the period starts.
+- It is more severe than PMS and can strongly affect relationships, work and daily life. It is a real medical condition, not a character flaw.
+- Tracking symptoms across two or more cycles helps a doctor diagnose it. Treatments exist, and a GP is the place to start.
+- Research suggests ADHD symptoms in women can change across the menstrual cycle and may feel worse when oestrogen is low, such as the days before a period. This research is still growing.
+
+13. Postnatal depression [S17]
+- Postnatal depression is common and can start any time in the first year after birth. Signs include persistent low mood, losing interest, feeling tired or unable to cope, trouble bonding with the baby, and frightening thoughts.
+- It is not a sign of being a bad parent, and it is treatable. Partners can be affected too.
+
+14. Perimenopause and mood [S18]
+- In the years before menopause, hormone changes can bring mood swings, anxiety, low mood, irritability, poor sleep and trouble concentrating ("brain fog").
+- These changes are real and common, and help is available. A GP can talk through options.
+
+15. Emotional regulation [S6][S19]
+- Emotional regulation means noticing a feeling and managing how strong it gets and how we act on it. It is a skill that can be learned, not a fixed trait.
+- Helpful strategies include pausing before reacting, naming the feeling, slowing the breath, taking a short break and coming back, and seeing the situation from another angle. Bottling feelings up or replaying them over and over tends to help less over time.
+- Both partners can use these skills. Agreeing on a calm "pause signal" ahead of time can stop arguments escalating.`;
 
 const TAG = /\s*\[(S\d{1,2})\]/g;
 
