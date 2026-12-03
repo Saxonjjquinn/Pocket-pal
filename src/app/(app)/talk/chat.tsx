@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { saveInsight } from "../actions";
 import { shareInsight } from "../partner/actions";
-import { splitSources, type Source } from "@/lib/knowledge";
+import { splitChoices, splitSources as splitSourcesRaw, type Source } from "@/lib/knowledge";
+
+// Reply text without the choices line, plus its sources.
+const splitSources = (text: string) => splitSourcesRaw(splitChoices(text).body);
 
 export type ChatMessage = { id?: string; role: "user" | "assistant"; content: string; viaVoice?: boolean };
 
@@ -117,8 +120,8 @@ export default function Chat({
     rec.start();
   }
 
-  async function send() {
-    const content = text.trim();
+  async function send(override?: string) {
+    const content = (override ?? text).trim();
     if (!content || busy) return;
     recRef.current?.stop();
     setBusy(true);
@@ -235,6 +238,13 @@ export default function Chat({
           ) : (
             <div key={i} className="msg pal">
               {m.content ? splitSources(m.content).clean : "Pocket Pal is thinking…"}
+              {m.content && !busy && i === messages.length - 1 && splitChoices(m.content).choices.length > 0 && (
+                <div className="choices" role="group" aria-label="Tap an answer, or type your own">
+                  {splitChoices(m.content).choices.map((c) => (
+                    <button type="button" key={c} className="chip" onClick={() => send(c)}>{c}</button>
+                  ))}
+                </div>
+              )}
               {m.content && !(busy && i === messages.length - 1) && (
                 <div className="acts">
                   <button type="button" className={saved[i] ? "on" : ""} onClick={() => onSave(i)}>{saved[i] ? "Saved" : "Save insight"}</button>
@@ -271,7 +281,7 @@ export default function Chat({
             }
           }}
         />
-        <button type="button" className="iconbtn send" onClick={send} disabled={busy || !text.trim()} aria-label="Send">Send</button>
+        <button type="button" className="iconbtn send" onClick={() => send()} disabled={busy || !text.trim()} aria-label="Send">Send</button>
       </div>
     </main>
   );

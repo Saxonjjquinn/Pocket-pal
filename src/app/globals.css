@@ -79,3 +79,7 @@ button:disabled { opacity: .5; cursor: default; }
 .sources { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; font-size: .78rem; white-space: normal; }
 .sources span { color: var(--muted); }
 .menu { position: absolute; top: 100%; right: 0; z-index: 10; margin-top: 6px; width: min(320px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: .85rem; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; white-space: normal; }
+.choices .chip { background: var(--bg); cursor: pointer; }
+.choices .chip:hover { border-color: var(--accent); color: var(--accent); }
